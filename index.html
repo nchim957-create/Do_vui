@@ -1,0 +1,397 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đố Vui Tết Nguyên Đán - Quizizz Việt Nam</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* Font chính và nền đỏ rực rỡ đặc trưng ngày Tết */
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background: linear-gradient(135deg, #7F0000 0%, #C62828 48%, #9A0007 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #FFF8E1;
+        }
+
+        .font-display {
+            font-family: 'Baloo 2', 'Be Vietnam Pro', sans-serif;
+        }
+
+        /* Viền vàng kim và chữ ánh kim */
+        .gold-border {
+            border: 2px solid #FFD700;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 22px rgba(255, 215, 0, 0.22), inset 0 0 12px rgba(255, 215, 0, 0.12);
+        }
+
+        .gold-text {
+            background: linear-gradient(to bottom, #FFF9C4, #FFD700, #FF9800);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Nút bấm nổi 3D phong cách Quizizz */
+        .btn-3d {
+            transition: transform 0.14s ease, box-shadow 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            border-bottom-width: 5px;
+        }
+
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #FFD54F 0%, #FFB300 100%);
+            color: #5D1400;
+            border-color: #B26A00;
+        }
+
+        .btn-gold:hover:not(:disabled) {
+            background: linear-gradient(180deg, #FFE082 0%, #FFC107 100%);
+            box-shadow: 0 8px 24px rgba(255, 193, 7, 0.42);
+        }
+
+        /* 4 màu thẻ đáp án A, B, C, D */
+        .opt-0 { background-color: #1565C0; border-color: #0D47A1; color: #FFFFFF; }
+        .opt-0:hover:not(:disabled) { background-color: #1976D2; }
+
+        .opt-1 { background-color: #00897B; border-color: #004D40; color: #FFFFFF; }
+        .opt-1:hover:not(:disabled) { background-color: #009688; }
+
+        .opt-2 { background-color: #EF6C00; border-color: #BF360C; color: #FFFFFF; }
+        .opt-2:hover:not(:disabled) { background-color: #F57C00; }
+
+        .opt-3 { background-color: #8E24AA; border-color: #4A148C; color: #FFFFFF; }
+        .opt-3:hover:not(:disabled) { background-color: #9C27B0; }
+
+        .opt-correct {
+            background-color: #2E7D32 !important;
+            border-color: #1B5E20 !important;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.75) !important;
+            transform: scale(1.02);
+        }
+
+        .opt-wrong {
+            background-color: #B71C1C !important;
+            border-color: #7F0000 !important;
+            opacity: 0.92;
+        }
+
+        .opt-dim {
+            opacity: 0.45;
+            transform: scale(0.98);
+        }
+
+        /* Canvas hoa mai vàng và hoa đào hồng rơi phía sau */
+        #petals-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .app-layer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Chuyển động và hiệu ứng xuất hiện */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        /* Thẻ chọn chủ đề & độ khó */
+        .topic-card {
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+            border: 2px solid rgba(255, 215, 0, 0.32);
+        }
+
+        .topic-card:hover {
+            transform: translateY(-2px);
+            border-color: #FFD700;
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.22);
+        }
+
+        .topic-card.active {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.28), rgba(153, 0, 7, 0.88));
+            border-color: #FFD700;
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.4);
+        }
+
+        .diff-btn {
+            transition: transform 0.15s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .diff-btn.active {
+            background: linear-gradient(180deg, #FFD54F 0%, #FFB300 100%);
+            color: #5D1400;
+            border-color: #FFE082;
+            box-shadow: 0 6px 18px rgba(255, 193, 7, 0.35);
+        }
+
+        /* Thanh cuộn tùy chỉnh */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #5A0000; }
+        ::-webkit-scrollbar-thumb { background: #FFD700; border-radius: 4px; }
+
+        /* Cuộn mượt cho modal Cửa Hàng Đổi Lì Xì trên cả desktop và mobile */
+        #modal-shop {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            align-items: flex-start;
+        }
+        @media (min-height: 700px) {
+            #modal-shop {
+                align-items: center;
+            }
+        }
+        #modal-shop-body {
+            overflow-y: auto;
+            max-height: calc(85vh - 110px);
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        #modal-shop-body::-webkit-scrollbar { width: 7px; }
+        #modal-shop-body::-webkit-scrollbar-track { background: rgba(90, 0, 0, 0.75); border-radius: 999px; }
+        #modal-shop-body::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #FFE082, #FFD700, #FFB300);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+    <!-- Canvas hiệu ứng hoa mai vàng và hoa đào hồng rơi -->
+    <canvas id="petals-canvas"></canvas>
+
+    <!-- Header cố định với Ví điểm Đổi Lì Xì và nút bật/tắt nhạc Tết -->
+    <header class="app-layer w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <button id="btn-home-logo" type="button" class="flex items-center gap-2 text-left cursor-pointer group focus:outline-none">
+            <span class="text-2xl sm:text-3xl animate-float">🏮</span>
+            <span class="font-display font-bold text-base sm:text-xl gold-text tracking-wide group-hover:brightness-110 transition">
+                Đố Vui Tết Nguyên Đán - Quizizz Việt Nam
+            </span>
+        </button>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 ml-auto">
+            <button id="btn-open-shop" type="button"
+                class="btn-3d bg-amber-500/20 hover:bg-amber-500/35 border-amber-400 text-amber-200 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 cursor-pointer shadow">
+                <span>🧧</span>
+                <span id="header-wallet-points">0</span>
+                <span class="hidden sm:inline font-semibold text-amber-100">điểm</span>
+            </button>
+
+            <button id="btn-audio-toggle" type="button" aria-pressed="false"
+                class="btn-3d bg-red-900/90 hover:bg-red-800 border-amber-400/70 text-amber-200 px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer shadow">
+                <span id="audio-icon">🔇</span>
+                <span id="audio-label" class="hidden sm:inline">Bật Nhạc Tết</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Khu vực nội dung chính -->
+    <main class="app-layer flex-1 flex items-center justify-center p-4">
+
+        <!-- 1. MÀN HÌNH BẮT ĐẦU -->
+        <section id="screen-start" class="w-full max-w-3xl bg-red-950/85 backdrop-blur-md rounded-3xl p-5 sm:p-8 gold-border text-center pop-in">
+            <div class="flex justify-center gap-3 text-4xl sm:text-5xl mb-2">
+                <span class="animate-float" style="animation-delay: 0s;">🌸</span>
+                <span class="animate-float" style="animation-delay: 0.35s;">🧧</span>
+                <span class="animate-float" style="animation-delay: 0.7s;">🌼</span>
+            </div>
+
+            <h1 class="font-display text-3xl sm:text-5xl font-extrabold gold-text mb-2 leading-tight">
+                Đố Vui Tết Nguyên Đán
+            </h1>
+            <p class="text-amber-100/90 text-sm sm:text-base mb-5 max-w-xl mx-auto">
+                Khám phá văn hóa xuân Việt qua <b>4 chủ đề chuyên biệt</b> hoặc <b>Tổng hợp 30 câu</b>, chọn cấp độ <b>Thường</b> hay <b>Khó</b> để tích điểm đổi lì xì!
+            </p>
+
+            <!-- Hộp thông báo tiếp tục lượt chơi đang dở (chỉ hiện khi có dữ liệu trong localStorage) -->
+            <div id="resume-box" class="hidden max-w-2xl mx-auto mb-5 bg-gradient-to-r from-amber-600/30 via-yellow-500/20 to-amber-600/30 border-2 border-amber-300/70 rounded-2xl p-4 text-left pop-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">💾 Đã lưu lượt chơi đang dở</div>
+                        <div id="resume-info" class="text-sm text-amber-100 font-semibold mt-0.5"></div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="btn-resume-quiz" type="button"
+                            class="btn-3d btn-gold px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer">
+                            ▶️ Chơi tiếp lượt cũ
+                        </button>
+                        <button id="btn-discard-save" type="button"
+                            class="btn-3d bg-red-900/90 hover:bg-red-800 border-amber-400/40 text-amber-200 px-3 py-2 rounded-xl font-bold text-xs cursor-pointer">
+                            Bỏ qua
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ô nhập tên người chơi -->
+            <div class="max-w-md mx-auto mb-5">
+                <label for="player-name" class="block text-left text-xs sm:text-sm font-semibold text-amber-200 mb-1.5">
+                    Tên người chơi của bạn:
+                </label>
+                <input id="player-name" type="text" maxlength="25" placeholder="Nhập tên của bạn (VD: Minh Anh)"
+                    class="w-full px-4 py-3 rounded-2xl bg-red-900/80 border-2 border-amber-400/60 focus:border-amber-300 focus:outline-none text-white placeholder-amber-200/50 text-base font-semibold transition">
+            </div>
+
+            <!-- Chọn cấp độ khó: Thường vs Khó -->
+            <div class="max-w-2xl mx-auto mb-5 text-left">
+                <div class="text-xs sm:text-sm font-semibold text-amber-200 mb-2">
+                    Chọn cấp độ thử thách:
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button id="btn-diff-normal" type="button" aria-pressed="true"
+                        class="diff-btn active rounded-2xl p-3.5 border-2 border-amber-400/40 bg-red-900/70 text-left cursor-pointer">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-sm sm:text-base">🌼 Cấp Độ Thường</span>
+                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-black/20">Hệ số x1.0</span>
+                        </div>
+                        <p class="text-xs opacity-90 mt-1 leading-snug">
+                            Câu hỏi quen thuộc về phong tục, món ăn, lời chúc &amp; trò chơi Tết.
+                        </p>
+                    </button>
+
+                    <button id="btn-diff-hard" type="button" aria-pressed="false"
+                        class="diff-btn rounded-2xl p-3.5 border-2 border-amber-400/40 bg-red-900/70 text-amber-100 text-left cursor-pointer">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-extrabold text-sm sm:text-base">🔥 Cấp Độ Khó</span>
+                            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-300/40">Hệ số x1.5</span>
+                        </div>
+                        <p class="text-xs text-amber-100/80 mt-1 leading-snug">
+                            Câu hỏi đánh đố &amp; chuyên sâu về lịch sử, tích cổ, câu đối, ẩm thực &amp; 3 miền.
+                        </p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Danh sách 4 chủ đề + Tổng hợp 30 câu -->
+            <div class="text-left text-xs sm:text-sm font-semibold text-amber-200 mb-2.5 max-w-2xl mx-auto">
+                Chọn chủ đề muốn chinh phục:
+            </div>
+            <div id="topic-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 max-w-2xl mx-auto text-left"></div>
+
+            <button id="btn-start" type="button"
+                class="btn-3d btn-gold w-full max-w-sm py-3.5 rounded-2xl text-lg sm:text-xl font-extrabold uppercase tracking-wider cursor-pointer shadow-lg">
+                🚀 Bắt Đầu Ngay
+            </button>
+        </section>
+
+        <!-- 2. MÀN HÌNH TRẢ LỜI CÂU HỎI -->
+        <section id="screen-quiz" class="hidden w-full max-w-3xl bg-red-950/85 backdrop-blur-md rounded-3xl p-4 sm:p-7 gold-border">
+            <!-- Thanh trạng thái phía trên -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-amber-400/30">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="quiz-progress-text" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold">
+                        Câu 1 / 30
+                    </span>
+                    <span id="quiz-difficulty-badge" class="px-2.5 py-1 rounded-full bg-amber-500/25 border border-amber-300/50 text-amber-200 text-xs font-extrabold">
+                        🌼 Thường (x1.0)
+                    </span>
+                    <span id="quiz-category" class="px-2.5 py-1 rounded-full bg-red-800/80 text-amber-100 text-xs font-semibold">
+                        Phong tục
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="flex items-center gap-1 bg-orange-600/30 border border-orange-400/60 px-3 py-1 rounded-full">
+                        <span class="text-sm">🔥</span>
+                        <span id="quiz-streak" class="text-sm font-bold text-amber-200">0</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-amber-500/20 border border-amber-300/60 px-3.5 py-1 rounded-full">
+                        <span class="text-sm">🏆</span>
+                        <span id="quiz-score" class="text-sm sm:text-base font-extrabold text-amber-300">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thông tin người chơi & đồng hồ 20s -->
+            <div class="mb-5">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-semibold mb-1.5 gap-2">
+                    <span id="player-badge" class="text-amber-100/90 truncate">Khách Quý</span>
+                    <span id="timer-text" class="flex items-center gap-1 text-amber-300 font-bold shrink-0">
+                        ⏱️ <span id="timer-seconds">20</span>s
+                    </span>
+                </div>
+                <div class="w-full h-3 bg-red-900 rounded-full overflow-hidden border border-amber-400/30">
+                    <div id="timer-bar" class="h-full bg-gradient-to-r from-amber-300 via-yellow-400 to-green-400" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Câu hỏi -->
+            <div class="bg-red-900/65 rounded-2xl p-5 sm:p-6 mb-5 border border-amber-400/25 min-h-[112px] flex items-center justify-center text-center">
+                <h2 id="question-text" class="text-lg sm:text-2xl font-bold text-white leading-snug">
+                    Đang tải câu hỏi...
+                </h2>
+            </div>
+
+            <!-- 4 phương án trả lời -->
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4"></div>
+
+            <!-- Hộp giải thích sau khi trả lời -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 mt-4 border pop-in">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div id="feedback-title" class="font-extrabold text-base sm:text-lg mb-1"></div>
+                        <p id="feedback-desc" class="text-sm text-amber-50/95 leading-relaxed"></p>
+                    </div>
+                    <button id="btn-next" type="button"
+                        class="btn-3d btn-gold px-5 py-2.5 rounded-xl font-bold text-sm whitespace-nowrap cursor-pointer shrink-0">
+                        Câu tiếp theo ➡️
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. MÀN HÌNH KẾT QUẢ -->
+        <section id="screen-result" class="hidden w-full max-w-2xl bg-red-950/85 backdrop-blur-md rounded-3xl p-6 sm:p-9 gold-border text-center pop-in">
+            <div id="result-emoji" class="text-5xl sm:text-6xl mb-2 animate-float">🎆</div>
+            <h2 class="font-display text-3xl sm:text-4xl font-extrabold gold-text mb-1">
+                Chúc Mừng Hoàn Thành!
+            </h2>
+            <p id="result-player-name" class="text-amber-200 font-semibold text-sm sm:text-base mb-4"></p>
+
+            <!-- Thông báo điểm đã được lưu tức thì vào Ví Lì Xì -->
+            <div class="bg-amber-500/20 border border-amber-300/60 rounded-2xl px-4 py-2.5 mb-5 inline-flex flex-wrap items-center justify-center gap-2 text-sm">
+                <span>💰 Lượt này cộng <b id="res-added-points" class="text-amber-300">+0</b> điểm vào ví!</span>
+                <span class="text-amber-200/80">• Tổng tích lũy: <b id="res-wallet-total" class="text-yellow-200">0</b> điểm</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div class="bg-red-900/70 rounded-2xl p-3 border border-amber-400/30">
+                    <div class="text-xs text-amber-200/80 mb-1">Điểm Lượt Này</div>
+                    <div id="res-score" class="text-2xl font-extrabold text-amber-300">0</div>
+                </div>
+                <div class="bg-red-900/70 rounded-2xl p-3 border border-amber-400/30">
+                    <div class="text-xs text-amber-200/80 mb-1">Số Câu Đúng</div>
+                    <div id="res-correct" class="text-2xl font-extrabold text-green-400">0/30</div>
+                </div>
+                <div class="bg-red-900/70 rounded-2xl p-3 border border-amber-400/30">
+                    <div class="text-xs text-amber-200/80 mb-1">Độ Chính Xác</div>
+                    <div id="res-accuracy" class="text-2xl font-extrabold text-sky-300">0%</div>
+                </div>
+                <div class="bg-red-900/70 rounded-2xl p-3 border border-amber-400/30">
+                    <div class="text-xs text-amber-200/80 mb-1">Chuỗi
